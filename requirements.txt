@@ -1,5 +1,9 @@
-PySide6
-psycopg[binary]
-openpyxl
-python-docx
-pyinstaller
+asgiref==3.13.0
+Django==5.2.20
+et_xmlfile==2.0.0
+lxml==6.2.1
+openpyxl==3.1.5
+pillow==13.0.0
+python-docx==1.2.0
+sqlparse==0.6.1
+typing_extensions==4.16.0
