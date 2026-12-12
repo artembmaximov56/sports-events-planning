@@ -1,0 +1,11 @@
+{% extends 'cabinet_base.html' %}
+{% block title %}Мои команды{% endblock %}
+{% block crumbs %}<a href="{% url 'cabinet:home' %}">Личный кабинет</a><span>Мои команды</span>{% endblock %}
+{% block h1 %}Мои команды{% endblock %}
+{% block content %}
+{% for t in teams %}
+<div class="card"><b>{{ t.name }}</b> <span class="tag">{{ t.sport_type }}</span><span class="tag">{{ t.faculty.short_name }}</span>
+{% if t.captain == st %}<span class="tag">вы капитан</span>{% endif %}
+<ul class="small">{% for m in t.members.all %}{% if m.is_active %}<li>{{ m.student.short_fio }} – {{ m.get_role_display }}</li>{% endif %}{% endfor %}</ul></div>
+{% empty %}<p class="muted">Вы не состоите в командах.</p>{% endfor %}
+{% endblock %}

@@ -1,0 +1,10 @@
+{% extends 'cabinet_base.html' %}
+{% block title %}Журнал действий{% endblock %}
+{% block crumbs %}<a href="{% url 'panel:dashboard' %}">Панель администратора</a><span>Журнал действий</span>{% endblock %}
+{% block h1 %}Журнал действий{% endblock %}
+{% block content %}
+<form class="filters" method="get"><div><label>Логин пользователя</label><input type="text" name="user" value="{{ who }}"></div><div><button class="btn">Показать</button></div></form>
+<div class="table-wrap"><table class="tbl"><tr><th>Время</th><th>Пользователь</th><th>Действие</th><th>Объект</th><th>IP</th></tr>
+{% for a in items %}<tr><td class="nowrap">{{ a.created_at|date:"d.m.Y H:i" }}</td><td>{{ a.user.username|default:"гость" }}</td><td>{{ a.action }}</td><td>{{ a.object_type }}{% if a.object_id %} № {{ a.object_id }}{% endif %}</td><td>{{ a.ip|default:"" }}</td></tr>
+{% empty %}<tr><td colspan="5" class="muted">Записей нет.</td></tr>{% endfor %}</table></div>
+{% endblock %}

@@ -1,0 +1,10 @@
+{% extends 'base.html' %}
+{% block title %}Рейтинг факультетов{% endblock %}
+{% block crumbs %}<span>Рейтинг факультетов</span>{% endblock %}
+{% block h1 %}Зачет факультетов, 2026/27 учебный год{% endblock %}
+{% block content %}
+<p class="muted">Очки за места: 1 место – 10, 2 – 8, 3 – 6, 4 – 5, 5 – 4, 6 – 3, 7 – 2, 8 – 1.</p>
+<div class="table-wrap"><table class="tbl"><tr><th>Место</th><th>Факультет</th><th>Очки</th><th>1 места</th><th>2 места</th><th>3 места</th></tr>
+{% for r in rows %}<tr><td>{{ r.rank }}</td><td>{{ r.faculty }}</td><td><b>{{ r.points }}</b></td><td>{{ r.gold }}</td><td>{{ r.silver }}</td><td>{{ r.bronze }}</td></tr>{% endfor %}
+</table></div>
+{% endblock %}

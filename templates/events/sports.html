@@ -1,0 +1,14 @@
+{% extends 'base.html' %}
+{% block title %}Виды спорта{% endblock %}
+{% block crumbs %}<span>Виды спорта</span>{% endblock %}
+{% block h1 %}Виды спорта{% endblock %}
+{% block content %}
+<div class="grid grid--4">
+{% for s in items %}
+<div class="card"><div class="sport-icon">{{ s.icon }}</div><b>{{ s.name }}</b>
+<div class="small muted">{{ s.get_category_display }} · {% if s.is_team %}командный{% else %}личный{% endif %}</div>
+<p class="small">{{ s.description }}</p>
+<a class="small" href="{% url 'events:list' %}?sport={{ s.pk }}">Мероприятий: {{ s.n }}</a></div>
+{% endfor %}
+</div>
+{% endblock %}

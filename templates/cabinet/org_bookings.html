@@ -1,0 +1,16 @@
+{% extends 'cabinet_base.html' %}
+{% block title %}Бронирование площадок{% endblock %}
+{% block crumbs %}<a href="{% url 'cabinet:home' %}">Личный кабинет</a><span>Бронирование площадок</span>{% endblock %}
+{% block h1 %}Бронирование площадок{% endblock %}
+{% block content %}
+<div class="card"><h3>Новая бронь</h3>
+<form method="post" class="form">{% csrf_token %}
+{% if form.non_field_errors %}<div class="msg msg--error">{% for e in form.non_field_errors %}{{ e }}{% endfor %}</div>{% endif %}
+<div class="grid grid--3">{% for f in form %}<div class="row">{{ f.label_tag }}{{ f }}{{ f.errors }}</div>{% endfor %}</div>
+<button class="btn">Забронировать</button></form></div>
+<h2>Ближайшие брони</h2>
+<div class="table-wrap"><table class="tbl"><tr><th>Площадка</th><th>Время</th><th>Назначение</th><th>Забронировал</th><th>Статус</th><th></th></tr>
+{% for b in bookings %}<tr><td>{{ b.venue }}</td><td class="nowrap">{{ b.start_dt|date:"d.m.Y H:i" }}–{{ b.end_dt|date:"H:i" }}</td><td>{{ b.purpose|default:b.event }}</td><td>{{ b.booked_by.get_full_name|default:b.booked_by.username }}</td><td>{{ b.get_status_display }}</td>
+<td>{% if b.status == 'active' and not b.event %}<form method="post" action="{% url 'cabinet:org_booking_cancel' b.pk %}">{% csrf_token %}<button class="btn btn--small btn--outline" data-confirm="Отменить бронь?">Отменить</button></form>{% endif %}</td></tr>
+{% empty %}<tr><td colspan="6" class="muted">Броней нет.</td></tr>{% endfor %}</table></div>
+{% endblock %}

@@ -1,0 +1,15 @@
+{% extends 'cabinet_base.html' %}
+{% block title %}Пользователи и роли{% endblock %}
+{% block crumbs %}<a href="{% url 'panel:dashboard' %}">Панель администратора</a><span>Пользователи и роли</span>{% endblock %}
+{% block h1 %}Пользователи и роли{% endblock %}
+{% block content %}
+<form class="filters" method="get"><div><label>Поиск</label><input type="text" name="q" value="{{ q }}" placeholder="Логин или фамилия"></div><div><button class="btn">Найти</button></div></form>
+<p class="muted small">Всего пользователей: {{ total }} (показаны первые 60)</p>
+<div class="table-wrap"><table class="tbl"><tr><th>Логин</th><th>ФИО</th><th>Последний вход</th><th>Роль и доступ</th></tr>
+{% for u, r in rows %}<tr><td>{{ u.username }}</td><td>{{ u.get_full_name }}</td><td class="nowrap">{{ u.last_login|date:"d.m.Y H:i"|default:"—" }}</td>
+<td><form method="post" class="inline">{% csrf_token %}<input type="hidden" name="user" value="{{ u.pk }}">
+<select name="role">{% for code, name in roles %}<option value="{{ code }}" {% for g in u.groups.all %}{% if g.name == code %}selected{% endif %}{% endfor %}>{{ name }}</option>{% endfor %}</select>
+<label class="small"><input type="checkbox" name="is_active" {% if u.is_active %}checked{% endif %}> активен</label>
+<button class="btn btn--small">Сохранить</button></form></td></tr>{% endfor %}
+</table></div>
+{% endblock %}

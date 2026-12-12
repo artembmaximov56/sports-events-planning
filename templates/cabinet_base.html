@@ -1,0 +1,41 @@
+{% extends 'base.html' %}
+{% comment %}Макет личного кабинета и панели: боковое меню слева, содержимое справа{% endcomment %}
+{% block layout %}
+<div class="with-side">
+  <aside class="side">
+    {% if role == 'student' %}
+    <div class="side__title">Кабинет студента</div>
+    <a href="{% url 'cabinet:home' %}">Профиль</a>
+    <a href="{% url 'cabinet:applications' %}">Мои заявки</a>
+    <a href="{% url 'cabinet:teams' %}">Мои команды</a>
+    <a href="{% url 'cabinet:schedule' %}">Мое расписание</a>
+    <a href="{% url 'cabinet:results' %}">Мои результаты</a>
+    <a href="{% url 'cabinet:notifications' %}">Уведомления{% if unread_count %} ({{ unread_count }}){% endif %}</a>
+    {% endif %}
+    {% if role == 'organizer' or role == 'admin' %}
+    <div class="side__title">Организатор</div>
+    {% if role == 'organizer' %}<a href="{% url 'cabinet:home' %}">Профиль</a>{% endif %}
+    <a href="{% url 'cabinet:org_events' %}">Мои мероприятия</a>
+    <a href="{% url 'cabinet:org_event_new' %}">Запланировать</a>
+    <a href="{% url 'cabinet:org_bookings' %}">Бронирование площадок</a>
+    <a href="{% url 'cabinet:org_applications' %}">Заявки на рассмотрение</a>
+    <a href="{% url 'cabinet:org_exports' %}">Выгрузки и отчеты</a>
+    {% if role == 'organizer' %}<a href="{% url 'cabinet:notifications' %}">Уведомления{% if unread_count %} ({{ unread_count }}){% endif %}</a>{% endif %}
+    {% endif %}
+    {% if role == 'admin' %}
+    <div class="side__title">Администратор</div>
+    <a href="{% url 'cabinet:home' %}">Профиль</a>
+    <a href="{% url 'panel:dashboard' %}">Дашборд</a>
+    <a href="{% url 'panel:users' %}">Пользователи и роли</a>
+    <a href="{% url 'panel:dictionaries' %}">Справочники</a>
+    <a href="{% url 'panel:feedback' %}">Обращения</a>
+    <a href="{% url 'panel:log' %}">Журнал действий</a>
+    <a href="{% url 'panel:settings' %}">Настройки</a>
+    {% endif %}
+  </aside>
+  <section class="side-content">
+    <h1>{% block h1 %}{% endblock %}</h1>
+    {% block content %}{% endblock %}
+  </section>
+</div>
+{% endblock %}

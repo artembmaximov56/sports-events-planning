@@ -1,0 +1,10 @@
+{% extends 'cabinet_base.html' %}
+{% block title %}{% if event %}Изменение мероприятия{% else %}Новое мероприятие{% endif %}{% endblock %}
+{% block crumbs %}<a href="{% url 'cabinet:org_events' %}">Мои мероприятия</a><span>{% if event %}{{ event.title|truncatewords:5 }}{% else %}Новое мероприятие{% endif %}</span>{% endblock %}
+{% block h1 %}{% if event %}Изменение мероприятия{% else %}Планирование мероприятия{% endif %}{% endblock %}
+{% block content %}
+<div class="card"><form method="post" enctype="multipart/form-data" class="form">{% csrf_token %}
+{{ form.non_field_errors }}
+<div class="grid grid--2">{% for f in form %}<div class="row">{{ f.label_tag }}{{ f }}{{ f.errors }}{% if f.help_text %}<span class="helptext">{{ f.help_text }}</span>{% endif %}</div>{% endfor %}</div>
+<button class="btn">Сохранить и забронировать площадку</button></form></div>
+{% endblock %}

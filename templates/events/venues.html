@@ -1,0 +1,14 @@
+{% extends 'base.html' %}
+{% block title %}Площадки{% endblock %}
+{% block crumbs %}<span>Площадки</span>{% endblock %}
+{% block h1 %}Спортивные площадки{% endblock %}
+{% block content %}
+<div class="grid grid--3">
+{% for v in items %}
+<div class="card"><b><a href="{% url 'events:venue' v.pk %}">{{ v.name }}</a></b>
+<div class="small muted">{{ v.get_venue_type_display }}{% if v.is_external %} · внешняя площадка{% else %} · площадка Университета{% endif %}</div>
+<p class="small">{{ v.address }}<br>{% if v.area_m2 %}Площадь {{ v.area_m2 }} кв. м · {% endif %}до {{ v.capacity }} чел.<br>Время работы {{ v.opening_time|time:"H:i" }}–{{ v.closing_time|time:"H:i" }}</p>
+<span class="tag">Мероприятий: {{ v.n }}</span></div>
+{% endfor %}
+</div>
+{% endblock %}

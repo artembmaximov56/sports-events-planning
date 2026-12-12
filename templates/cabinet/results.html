@@ -1,0 +1,10 @@
+{% extends 'cabinet_base.html' %}
+{% block title %}Мои результаты{% endblock %}
+{% block crumbs %}<a href="{% url 'cabinet:home' %}">Личный кабинет</a><span>Мои результаты</span>{% endblock %}
+{% block h1 %}Мои результаты{% endblock %}
+{% block content %}
+<div class="table-wrap"><table class="tbl"><tr><th>Дата</th><th>Мероприятие</th><th>Участник</th><th>Место</th><th>Результат</th><th>Очки факультету</th></tr>
+{% for r in results %}<tr><td>{{ r.event.start_dt|date:"d.m.Y" }}</td><td><a href="{% url 'events:detail' r.event.pk %}">{{ r.event.title }}</a></td><td>{{ r.participant_name }}</td><td>{{ r.place }}</td><td>{{ r.score }}</td><td>{{ r.points }}</td></tr>
+{% empty %}<tr><td colspan="6" class="muted">Результатов пока нет.</td></tr>{% endfor %}
+</table></div>
+{% endblock %}

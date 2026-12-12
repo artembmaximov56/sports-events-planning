@@ -1,0 +1,13 @@
+{% extends 'cabinet_base.html' %}
+{% block title %}Мои мероприятия{% endblock %}
+{% block crumbs %}<a href="{% url 'cabinet:home' %}">Личный кабинет</a><span>Мои мероприятия</span>{% endblock %}
+{% block h1 %}Мои мероприятия{% endblock %}
+{% block content %}
+<form class="filters" method="get"><div><label>Статус</label><select name="status" onchange="this.form.submit()"><option value="">Все</option>{% for s in statuses %}<option value="{{ s.code }}" {% if s.code == status %}selected{% endif %}>{{ s.name }}</option>{% endfor %}</select></div>
+<div><a class="btn btn--accent" href="{% url 'cabinet:org_event_new' %}">+ Запланировать</a></div></form>
+<div class="table-wrap"><table class="tbl"><tr><th>Дата</th><th>Мероприятие</th><th>Площадка</th><th>Статус</th><th>Новых заявок</th></tr>
+{% for e in events %}<tr><td class="nowrap">{{ e.start_dt|date:"d.m.Y H:i" }}</td><td><a href="{% url 'cabinet:org_event' e.pk %}">{{ e.title }}</a></td><td>{{ e.venue }}</td>
+<td><span class="status" style="background: {{ e.status.color }}">{{ e.status }}</span></td><td>{% if e.n_apps %}<b>{{ e.n_apps }}</b>{% else %}0{% endif %}</td></tr>
+{% empty %}<tr><td colspan="5" class="muted">Мероприятий нет.</td></tr>{% endfor %}
+</table></div>
+{% endblock %}

@@ -1,0 +1,10 @@
+{% extends 'cabinet_base.html' %}
+{% block title %}Мое расписание{% endblock %}
+{% block crumbs %}<a href="{% url 'cabinet:home' %}">Личный кабинет</a><span>Мое расписание</span>{% endblock %}
+{% block h1 %}Мое расписание на 60 дней{% endblock %}
+{% block content %}
+<div class="table-wrap"><table class="tbl"><tr><th>Дата и время</th><th>Мероприятие</th><th>Площадка</th></tr>
+{% for e in events %}<tr><td class="nowrap">{{ e.start_dt|date:"D, d.m.Y H:i" }}</td><td><a href="{% url 'events:detail' e.pk %}">{{ e.title }}</a></td><td>{{ e.venue }}, {{ e.venue.address }}</td></tr>
+{% empty %}<tr><td colspan="3" class="muted">Ближайших мероприятий с принятыми заявками нет.</td></tr>{% endfor %}
+</table></div>
+{% endblock %}

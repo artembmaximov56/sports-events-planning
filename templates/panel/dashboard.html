@@ -1,0 +1,28 @@
+{% extends 'cabinet_base.html' %}{% load static %}
+{% block title %}Дашборд{% endblock %}
+{% block crumbs %}<a href="{% url 'panel:dashboard' %}">Панель администратора</a><span>Дашборд</span>{% endblock %}
+{% block h1 %}Дашборд: спортивные мероприятия 2026/27{% endblock %}
+{% block content %}
+<div class="kpi">
+  <div class="card"><div class="kpi__num">{{ kpi.planned }}</div><div class="kpi__label">запланировано впереди</div></div>
+  <div class="card"><div class="kpi__num">{{ kpi.finished }}</div><div class="kpi__label">проведено</div></div>
+  <div class="card"><div class="kpi__num">{{ kpi.participants }}</div><div class="kpi__label">студентов-участников</div></div>
+  <div class="card"><div class="kpi__num">{{ kpi.new_apps }}</div><div class="kpi__label">заявок ждут решения</div></div>
+</div>
+<div class="grid grid--2">
+  <div class="card"><h3>Мероприятия по месяцам</h3><div class="chart-box"><canvas id="ch-month"></canvas></div></div>
+  <div class="card"><h3>Участники по факультетам</h3><div class="chart-box"><canvas id="ch-fac"></canvas></div></div>
+  <div class="card"><h3>Загрузка залов Университета, часов по дням недели</h3><div class="chart-box"><canvas id="ch-load"></canvas></div></div>
+  <div class="card"><h3>Заявки по статусам</h3><div class="chart-box"><canvas id="ch-apps"></canvas></div></div>
+</div>
+<div class="grid grid--2 mt">
+  <div class="card"><h3>Ближайшие мероприятия</h3><table class="tbl">{% for e in upcoming %}<tr><td class="nowrap">{{ e.start_dt|date:"d.m H:i" }}</td><td>{{ e.title }}</td><td>{{ e.venue }}</td></tr>{% endfor %}</table></div>
+  <div class="card"><h3>Зачет факультетов</h3><table class="tbl">{% for r in rating %}<tr><td>{{ r.rank }}</td><td>{{ r.faculty.short_name }}</td><td><b>{{ r.points }}</b></td></tr>{% endfor %}</table>
+  <p class="small muted">Доля отмененных мероприятий: {{ kpi.cancel_share }} %. Необработанных обращений: {{ kpi.feedback }}.</p></div>
+</div>
+{{ charts|json_script:"chart-data" }}
+{% endblock %}
+{% block scripts %}
+<script src="{% static 'vendor/chart.umd.min.js' %}"></script>
+<script src="{% static 'js/dashboard.js' %}"></script>
+{% endblock %}

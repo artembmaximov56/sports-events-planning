@@ -1,0 +1,22 @@
+{% extends 'cabinet_base.html' %}
+{% block title %}Настройки{% endblock %}
+{% block crumbs %}<a href="{% url 'panel:dashboard' %}">Панель администратора</a><a href="{% url 'panel:settings' %}">Настройки</a><span>{{ section_name }}</span>{% endblock %}
+{% block h1 %}Настройки{% endblock %}
+{% block content %}
+<p>{% for code, name in sections %}<a class="btn btn--small {% if code != section %}btn--outline{% endif %}" href="{% url 'panel:settings_section' code %}">{{ name }}</a> {% endfor %}</p>
+<div class="card">
+{% if section == 'general' %}
+<h3>Общие сведения</h3><table class="tbl"><tr><th>Название системы</th><td>{{ SYSTEM_NAME }}</td></tr><tr><th>Организация</th><td>ЧОУ ВО «Московский университет имени С.Ю. Витте»</td></tr><tr><th>Владелец процесса</th><td>Отдел молодежной политики и воспитательной деятельности</td></tr><tr><th>Пользователей</th><td>{{ info.users }}</td></tr><tr><th>Мероприятий в базе</th><td>{{ info.events }}</td></tr></table>
+{% elif section == 'venues' %}
+<h3>Площадки</h3><p>Площадок в справочнике: {{ info.venues }}. Время работы площадки ограничивает бронирование.</p><ul>{% for v in venues %}<li>{{ v.name }} – {{ v.opening_time|time:"H:i" }}–{{ v.closing_time|time:"H:i" }}</li>{% endfor %}</ul><a href="{% url 'panel:dictionaries' %}">Изменить в справочниках</a>
+{% elif section == 'sports' %}
+<h3>Виды спорта</h3><p>Видов спорта: {{ info.sports }}. Командный формат мероприятия доступен только для командных видов.</p><p>{% for s in sports %}<span class="tag">{{ s.icon }} {{ s.name }}</span>{% endfor %}</p>
+{% elif section == 'notifications' %}
+<h3>Уведомления</h3><p>Система создает уведомление студенту при решении по заявке и организатору при новой заявке, судье – при назначении. Пользователей с уведомлениями: {{ info.notify_users }}.</p>
+{% elif section == 'backup' %}
+<h3>Резервная копия базы</h3><p>Размер файла базы данных: {{ info.db_size }} КБ. Копию рекомендуется скачивать перед началом семестра и перед массовыми изменениями.</p><a class="btn" href="{% url 'panel:backup' %}">Скачать копию базы</a>
+{% else %}
+<h3>О системе</h3><p>{{ SYSTEM_NAME }}, версия 0.1. Python, Django 5.2, SQLite, FullCalendar, Chart.js, python-docx, openpyxl. Разработчик: {{ AUTHOR_FIO }}.</p>
+{% endif %}
+</div>
+{% endblock %}

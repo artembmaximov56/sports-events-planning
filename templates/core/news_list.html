@@ -1,0 +1,11 @@
+{% extends 'base.html' %}
+{% block title %}Новости{% endblock %}
+{% block crumbs %}<span>Новости</span>{% endblock %}
+{% block h1 %}Новости спортивной жизни{% endblock %}
+{% block content %}
+{% for n in items %}
+<div class="card"><div class="muted small">{{ n.published_at|date:"d E Y" }}</div>
+  <h3><a href="{% url 'core:news_detail' n.slug %}">{{ n.title }}</a></h3>
+  <p>{{ n.text|truncatewords:40 }}</p></div>
+{% empty %}<p class="muted">Новостей пока нет.</p>{% endfor %}
+{% endblock %}

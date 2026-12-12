@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+{% block title %}Мероприятия{% endblock %}
+{% block crumbs %}<span>Мероприятия</span>{% endblock %}
+{% block h1 %}Мероприятия 2026/27 учебного года{% endblock %}
+{% block content %}
+<form class="filters" method="get">
+  <div><label>Поиск</label><input type="text" name="q" value="{{ f.q }}" placeholder="Название"></div>
+  <div><label>Вид спорта</label><select name="sport"><option value="">Все</option>{% for s in sports %}<option value="{{ s.pk }}" {% if f.sport == s.pk|stringformat:"s" %}selected{% endif %}>{{ s.name }}</option>{% endfor %}</select></div>
+  <div><label>Уровень</label><select name="level"><option value="">Все</option>{% for l in levels %}<option value="{{ l.pk }}" {% if f.level == l.pk|stringformat:"s" %}selected{% endif %}>{{ l.name }}</option>{% endfor %}</select></div>
+  <div><label>Площадка</label><select name="venue"><option value="">Все</option>{% for v in venues %}<option value="{{ v.pk }}" {% if f.venue == v.pk|stringformat:"s" %}selected{% endif %}>{{ v.name }}</option>{% endfor %}</select></div>
+  <div><label>Период</label><select name="period"><option value="">Весь год</option><option value="future" {% if f.period == 'future' %}selected{% endif %}>Предстоящие</option><option value="past" {% if f.period == 'past' %}selected{% endif %}>Прошедшие</option></select></div>
+  <div><button class="btn">Показать</button></div>
+</form>
+<div class="table-wrap"><table class="tbl">
+<tr><th>Дата</th><th>Мероприятие</th><th>Вид спорта</th><th>Площадка</th><th>Уровень</th><th>Статус</th></tr>
+{% for e in events %}
+<tr><td class="nowrap">{{ e.start_dt|date:"d.m.Y H:i" }}</td><td><a href="{% url 'events:detail' e.pk %}">{{ e.title }}</a></td>
+<td>{{ e.sport_type }}</td><td>{{ e.venue }}</td><td>{{ e.level }}</td>
+<td><span class="status" style="background: {{ e.status.color }}">{{ e.status }}</span></td></tr>
+{% empty %}<tr><td colspan="6" class="muted">Мероприятий по условиям поиска нет.</td></tr>{% endfor %}
+</table></div>
+<p class="muted small">Найдено: {{ events|length }}</p>
+{% endblock %}

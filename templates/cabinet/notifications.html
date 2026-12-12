@@ -1,0 +1,10 @@
+{% extends 'cabinet_base.html' %}
+{% block title %}Уведомления{% endblock %}
+{% block crumbs %}<a href="{% url 'cabinet:home' %}">Личный кабинет</a><span>Уведомления</span>{% endblock %}
+{% block h1 %}Уведомления{% endblock %}
+{% block content %}
+{% if unread_count %}<form method="post">{% csrf_token %}<button class="btn btn--small btn--outline">Отметить все прочитанными</button></form>{% endif %}
+{% for n in items %}
+<div class="card" {% if not n.is_read %}style="border-left: 4px solid var(--c-accent)"{% endif %}><div class="muted small">{{ n.created_at|date:"d.m.Y H:i" }}</div>{% if n.link %}<a href="{{ n.link }}">{{ n.text }}</a>{% else %}{{ n.text }}{% endif %}</div>
+{% empty %}<p class="muted">Уведомлений нет.</p>{% endfor %}
+{% endblock %}

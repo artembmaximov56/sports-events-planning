@@ -1,0 +1,34 @@
+{% extends 'cabinet_base.html' %}
+{% block title %}{{ event.title }}{% endblock %}
+{% block crumbs %}<a href="{% url 'cabinet:org_events' %}">Мои мероприятия</a><span>{{ event.title|truncatewords:5 }}</span>{% endblock %}
+{% block h1 %}{{ event.title }}{% endblock %}
+{% block content %}
+<div class="card">
+<p>{{ event.start_dt|date:"d.m.Y H:i" }}–{{ event.end_dt|date:"H:i" }} · {{ event.venue }} · {{ event.sport_type }} · мест {{ event.max_participants }}, свободно {{ event.free_places }}</p>
+<p>Статус: <span class="status" style="background: {{ event.status.color }}">{{ event.status }}</span>
+{% for s in next_statuses %}<form method="post" class="inline">{% csrf_token %}<input type="hidden" name="action" value="status"><input type="hidden" name="code" value="{{ s.code }}"><button class="btn btn--small {% if s.code == 'cancelled' %}btn--danger{% else %}btn--outline{% endif %}" {% if s.code == 'cancelled' %}data-confirm="Отменить мероприятие и снять бронь площадки?"{% endif %}>{{ s.name }}</button></form> {% endfor %}</p>
+<a class="btn btn--small" href="{% url 'cabinet:org_event_edit' event.pk %}">Изменить</a>
+<a class="btn btn--small btn--outline" href="{% url 'cabinet:participants_xlsx' event.pk %}">Участники (Excel)</a>
+{% if event.status.code == 'finished' %}<a class="btn btn--small btn--outline" href="{% url 'cabinet:protocol_docx' event.pk %}">Протокол (Word)</a>{% endif %}
+<a class="btn btn--small btn--outline" href="{% url 'events:detail' event.pk %}">Публичная страница</a>
+</div>
+<div class="grid grid--2 mt">
+<div class="card"><h3>Судьи и ответственные</h3>
+<ul>{% for s in event.staff.all %}<li>{{ s }}</li>{% empty %}<li class="muted">Не назначены</li>{% endfor %}</ul>
+<form method="post" class="form">{% csrf_token %}<input type="hidden" name="action" value="staff">{{ staff_form.as_p }}<button class="btn btn--small">Назначить</button></form></div>
+<div class="card"><h3>Документы</h3>
+<ul>{% if event.regulations_file %}<li><a href="{{ event.regulations_file.url }}" download>Положение о соревновании</a></li>{% endif %}
+{% for d in event.documents.all %}<li><a href="{{ d.file.url }}" download>{{ d.title }}</a></li>{% empty %}{% if not event.regulations_file %}<li class="muted">Нет</li>{% endif %}{% endfor %}</ul>
+<form method="post" enctype="multipart/form-data" class="form">{% csrf_token %}<input type="hidden" name="action" value="doc">{{ doc_form.as_p }}<button class="btn btn--small">Загрузить</button></form></div>
+</div>
+<h2>Заявки ({{ apps|length }})</h2>
+<div class="table-wrap"><table class="tbl"><tr><th>Участник</th><th>Факультет</th><th>Подана</th><th>Статус</th></tr>
+{% for a in apps %}<tr><td>{{ a.participant_name }}</td><td>{{ a.faculty.short_name }}</td><td>{{ a.submitted_at|date:"d.m.Y H:i" }}</td><td><span class="status" style="background: {{ a.status.color }}">{{ a.status }}</span></td></tr>
+{% empty %}<tr><td colspan="4" class="muted">Заявок нет.</td></tr>{% endfor %}</table></div>
+{% if event.status.code == 'running' or event.status.code == 'finished' %}
+<h2>Результаты</h2>
+<div class="grid grid--2"><div class="card"><table class="tbl"><tr><th>Место</th><th>Участник</th><th>Результат</th><th>Очки</th></tr>
+{% for r in event.results.all %}<tr><td>{{ r.place }}</td><td>{{ r.participant_name }}</td><td>{{ r.score }}</td><td>{{ r.points }}</td></tr>{% empty %}<tr><td colspan="4" class="muted">Не внесены</td></tr>{% endfor %}</table></div>
+<div class="card"><form method="post" class="form">{% csrf_token %}<input type="hidden" name="action" value="result">{{ result_form.as_p }}<button class="btn btn--small">Внести результат</button></form></div></div>
+{% endif %}
+{% endblock %}

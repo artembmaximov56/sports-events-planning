@@ -1,0 +1,13 @@
+{% extends 'cabinet_base.html' %}
+{% block title %}Выгрузки и отчеты{% endblock %}
+{% block crumbs %}<a href="{% url 'cabinet:home' %}">Личный кабинет</a><span>Выгрузки и отчеты</span>{% endblock %}
+{% block h1 %}Выгрузки и отчеты{% endblock %}
+{% block content %}
+<div class="card"><h3>План мероприятий на месяц</h3>
+<form method="get" class="filters">{% for f in form %}<div>{{ f.label_tag }}{{ f }}{{ f.errors }}</div>{% endfor %}<div><button class="btn">Скачать план</button></div></form></div>
+<div class="card"><h3>Списки участников и протоколы</h3>
+<div class="table-wrap"><table class="tbl"><tr><th>Дата</th><th>Мероприятие</th><th>Статус</th><th>Файлы</th></tr>
+{% for e in events %}<tr><td>{{ e.start_dt|date:"d.m.Y" }}</td><td>{{ e.title }}</td><td>{{ e.status }}</td>
+<td><a href="{% url 'cabinet:participants_xlsx' e.pk %}">Участники .xlsx</a>{% if e.status.code == 'finished' %} · <a href="{% url 'cabinet:protocol_docx' e.pk %}">Протокол .docx</a>{% endif %}</td></tr>{% endfor %}
+</table></div></div>
+{% endblock %}

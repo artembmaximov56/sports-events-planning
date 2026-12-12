@@ -1,0 +1,29 @@
+{% extends 'base.html' %}
+{% block title %}Главная{% endblock %}
+{% block layout %}
+<section class="hero">
+  <h1>Спортивные мероприятия Университета Витте</h1>
+  <p>Единый календарь соревнований, турниров и спортивных праздников: расписание залов, заявки участников, судьи, результаты и зачет факультетов в одной системе.</p>
+  <a class="btn btn--accent" href="{% url 'events:calendar' %}">Открыть календарь</a>
+  {% if not user.is_authenticated %}<a class="btn btn--light" href="{% url 'login' %}">Войти и подать заявку</a>{% endif %}
+</section>
+<div class="grid grid--4">
+  <div class="card stat"><div class="stat__num">{{ stats.events_year }}</div><div class="stat__label">мероприятий в 2026/27 учебном году</div></div>
+  <div class="card stat"><div class="stat__num">{{ stats.sports }}</div><div class="stat__label">видов спорта</div></div>
+  <div class="card stat"><div class="stat__num">{{ stats.venues }}</div><div class="stat__label">площадок</div></div>
+  <div class="card stat"><div class="stat__num">{{ stats.participants }}</div><div class="stat__label">студентов-участников</div></div>
+</div>
+<h2>Ближайшие мероприятия</h2>
+<div class="grid grid--3">
+  {% for e in upcoming %}{% include 'includes/event_card.html' %}{% empty %}<p class="muted">Ближайших мероприятий нет.</p>{% endfor %}
+</div>
+<p class="mt"><a href="{% url 'events:list' %}?period=future">Все предстоящие мероприятия</a></p>
+<h2>Новости</h2>
+<div class="grid grid--3">
+  {% for n in news %}
+  <div class="card"><div class="muted small">{{ n.published_at|date:"d.m.Y" }}</div>
+    <a href="{% url 'core:news_detail' n.slug %}"><b>{{ n.title }}</b></a>
+    <p class="small">{{ n.text|truncatewords:22 }}</p></div>
+  {% endfor %}
+</div>
+{% endblock %}

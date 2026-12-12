@@ -1,0 +1,12 @@
+{% extends 'cabinet_base.html' %}
+{% block title %}Обращения{% endblock %}
+{% block crumbs %}<a href="{% url 'panel:dashboard' %}">Панель администратора</a><span>Обращения</span>{% endblock %}
+{% block h1 %}Обращения пользователей{% endblock %}
+{% block content %}
+{% for f in items %}
+<div class="card" {% if not f.is_processed %}style="border-left: 4px solid var(--c-accent)"{% endif %}><div class="muted small">{{ f.created_at|date:"d.m.Y H:i" }} · {{ f.name }} · {{ f.email }}</div>
+<b>{{ f.subject }}</b><p>{{ f.message }}</p>
+{% if f.is_processed %}<p class="small"><b>Ответ:</b> {{ f.answer }}</p>{% else %}
+<form method="post" class="form">{% csrf_token %}<input type="hidden" name="fb" value="{{ f.pk }}"><textarea name="answer" rows="2" placeholder="Ответ"></textarea><button class="btn btn--small">Ответить и закрыть</button></form>{% endif %}</div>
+{% empty %}<p class="muted">Обращений нет.</p>{% endfor %}
+{% endblock %}

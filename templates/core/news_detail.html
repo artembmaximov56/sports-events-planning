@@ -1,0 +1,9 @@
+{% extends 'base.html' %}
+{% block title %}{{ item.title }}{% endblock %}
+{% block crumbs %}<a href="{% url 'core:news' %}">Новости</a><span>{{ item.title|truncatewords:6 }}</span>{% endblock %}
+{% block h1 %}{{ item.title }}{% endblock %}
+{% block content %}
+<div class="card"><div class="muted small">{{ item.published_at|date:"d E Y, H:i" }}</div>
+{% if item.image %}<img src="{{ item.image.url }}" alt="">{% endif %}
+{{ item.text|linebreaks }}</div>
+{% endblock %}

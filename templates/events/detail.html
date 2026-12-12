@@ -1,0 +1,39 @@
+{% extends 'base.html' %}
+{% block title %}{{ event.title }}{% endblock %}
+{% block crumbs %}<a href="{% url 'events:list' %}">Мероприятия</a><span>{{ event.title|truncatewords:6 }}</span>{% endblock %}
+{% block h1 %}{{ event.sport_type.icon }} {{ event.title }}{% endblock %}
+{% block content %}
+<div class="grid grid--2">
+<div class="card">
+  <p><span class="status" style="background: {{ event.status.color }}">{{ event.status }}</span> <span class="tag">{{ event.level }}</span> <span class="tag">{{ event.get_format_display }} первенство</span></p>
+  <table class="tbl">
+    <tr><th>Вид спорта</th><td>{{ event.sport_type }}</td></tr>
+    <tr><th>Дата и время</th><td>{{ event.start_dt|date:"d E Y, H:i" }} – {{ event.end_dt|date:"H:i" }}</td></tr>
+    <tr><th>Площадка</th><td><a href="{% url 'events:venue' event.venue.pk %}">{{ event.venue }}</a>, {{ event.venue.address }}</td></tr>
+    <tr><th>Прием заявок до</th><td>{{ event.reg_deadline|date:"d.m.Y H:i" }}</td></tr>
+    <tr><th>Мест</th><td>{{ event.max_participants }} (свободно {{ free_places }})</td></tr>
+    <tr><th>Организатор</th><td>{{ event.organizer.get_full_name|default:event.organizer.username }}</td></tr>
+  </table>
+  {% if event.description %}<p class="mt">{{ event.description|linebreaksbr }}</p>{% endif %}
+  {% if can_apply %}
+    {% if user.is_authenticated %}<form method="post" action="{% url 'cabinet:apply' event.pk %}" class="mt">{% csrf_token %}<button class="btn btn--accent">Подать заявку</button></form>
+    {% else %}<p class="mt"><a class="btn btn--accent" href="{% url 'login' %}?next={{ request.path }}">Войти и подать заявку</a></p>{% endif %}
+  {% endif %}
+</div>
+<div class="card">
+  <h3>Судьи и ответственные</h3>
+  <ul>{% for s in event.staff.all %}<li>{{ s }}</li>{% empty %}<li class="muted">Не назначены</li>{% endfor %}</ul>
+  <h3>Документы</h3>
+  <ul>{% if event.regulations_file %}<li><a href="{{ event.regulations_file.url }}" download>Положение о соревновании</a></li>{% endif %}
+  {% for d in event.documents.all %}<li><a href="{{ d.file.url }}" download>{{ d.title }}</a></li>{% empty %}{% if not event.regulations_file %}<li class="muted">Нет</li>{% endif %}{% endfor %}</ul>
+  <h3>Допущены к участию ({{ accepted|length }})</h3>
+  <ul class="small">{% for a in accepted %}<li>{{ a.participant_name }} – {{ a.faculty.short_name }}</li>{% empty %}<li class="muted">Пока нет</li>{% endfor %}</ul>
+</div>
+</div>
+{% if results %}
+<h2>Результаты</h2>
+<div class="table-wrap"><table class="tbl"><tr><th>Место</th><th>Участник</th><th>Факультет</th><th>Результат</th><th>Очки</th></tr>
+{% for r in results %}<tr><td>{{ r.place }}</td><td>{{ r.participant_name }}</td><td>{{ r.faculty.short_name }}</td><td>{{ r.score }}</td><td>{{ r.points }}</td></tr>{% endfor %}
+</table></div>
+{% endif %}
+{% endblock %}

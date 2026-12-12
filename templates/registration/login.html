@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+{% block title %}Вход{% endblock %}
+{% block crumbs %}<span>Вход в систему</span>{% endblock %}
+{% block h1 %}Вход в систему{% endblock %}
+{% block content %}
+<div class="card" style="max-width: 420px">
+<form method="post" class="form">{% csrf_token %}
+{% if form.errors %}<div class="msg msg--error">Неверный логин или пароль.</div>{% endif %}
+<p><label for="id_username">Логин</label>{{ form.username }}</p>
+<p><label for="id_password">Пароль</label>{{ form.password }}</p>
+<input type="hidden" name="next" value="{{ next }}">
+<button class="btn">Войти</button></form>
+<p class="small muted mt">Учетную запись выдает департамент информационных технологий. Демонстрационные логины – в справке и файле README.</p>
+</div>
+{% endblock %}

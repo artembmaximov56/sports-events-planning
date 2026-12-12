@@ -1,0 +1,56 @@
+{% load static %}<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{% endblock %} – {{ SYSTEM_NAME }}</title>
+  <link rel="stylesheet" href="{% static 'css/main.css' %}">
+  {% block head %}{% endblock %}
+</head>
+<body>
+<header class="topbar">
+  <div class="wrap topbar__row">
+    <a class="logo" href="{% url 'core:home' %}"><span class="logo__mark">СП</span><span class="logo__text">{{ SYSTEM_NAME }}<small>спортивные мероприятия Университета Витте</small></span></a>
+    <button class="burger" type="button" aria-label="Меню" data-toggle="mainnav">&#9776;</button>
+    <div class="userbox">
+      {% if user.is_authenticated %}
+        <a href="{% url 'cabinet:notifications' %}" class="userbox__bell" title="Уведомления">&#128276;{% if unread_count %}<span class="badge">{{ unread_count }}</span>{% endif %}</a>
+        <a href="{% url 'cabinet:home' %}" class="userbox__name">{{ user.get_full_name|default:user.username }}</a>
+        {% if role == 'admin' %}<a class="btn btn--small btn--light" href="{% url 'panel:dashboard' %}">Панель</a>{% endif %}
+        <form method="post" action="{% url 'logout' %}" class="inline">{% csrf_token %}<button class="btn btn--small btn--ghost">Выйти</button></form>
+      {% else %}
+        <a class="btn btn--small btn--light" href="{% url 'login' %}">Войти</a>
+      {% endif %}
+    </div>
+  </div>
+  <nav class="mainnav" id="mainnav">
+    <div class="wrap">
+      <ul>
+        {% for title, name in main_menu %}<li><a href="{% url name %}" {% if request.resolver_match.view_name == name %}class="active"{% endif %}>{{ title }}</a></li>{% endfor %}
+      </ul>
+    </div>
+  </nav>
+</header>
+
+<main class="wrap page">
+  <nav class="crumbs" aria-label="Навигационная цепочка">
+    <a href="{% url 'core:home' %}">Главная</a>
+    {% block crumbs %}{% endblock %}
+  </nav>
+  {% if messages %}<div class="messages">{% for m in messages %}<div class="msg msg--{{ m.tags }}">{{ m }}</div>{% endfor %}</div>{% endif %}
+  {% block layout %}
+  <h1>{% block h1 %}{% endblock %}</h1>
+  {% block content %}{% endblock %}
+  {% endblock %}
+</main>
+
+<footer class="footer">
+  <div class="wrap footer__row">
+    <div>{{ SYSTEM_NAME }} – информационная система планирования спортивно-массовых мероприятий ЧОУ ВО «Московский университет имени С.Ю. Витте»</div>
+    <div class="footer__author">Разработчик: {{ AUTHOR_FIO }}, 2026 · <a href="{% url 'core:help' %}">Справка по системе</a> · <a href="{% url 'core:contacts' %}">Обратная связь</a></div>
+  </div>
+</footer>
+<script src="{% static 'js/main.js' %}"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

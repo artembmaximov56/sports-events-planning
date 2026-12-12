@@ -1,0 +1,6 @@
+<div class="card event-card">
+  <div class="event-card__date">{{ e.start_dt|date:"d E Y, H:i" }} · {{ e.venue.name }}</div>
+  <a class="event-card__title" href="{% url 'events:detail' e.pk %}">{{ e.sport_type.icon }} {{ e.title }}</a>
+  <div><span class="tag">{{ e.sport_type }}</span><span class="tag">{{ e.level }}</span>
+  <span class="status" style="background: {{ e.status.color }}">{{ e.status }}</span></div>
+</div>

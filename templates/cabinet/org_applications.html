@@ -1,0 +1,20 @@
+{% extends 'cabinet_base.html' %}
+{% block title %}Заявки на рассмотрение{% endblock %}
+{% block crumbs %}<a href="{% url 'cabinet:home' %}">Личный кабинет</a><span>Заявки на рассмотрение</span>{% endblock %}
+{% block h1 %}Заявки на рассмотрение{% endblock %}
+{% block content %}
+<p><a class="btn btn--small {% if show == 'submitted' %}{% else %}btn--outline{% endif %}" href="?show=submitted">Новые</a>
+<a class="btn btn--small {% if show == 'accepted' %}{% else %}btn--outline{% endif %}" href="?show=accepted">Принятые</a>
+<a class="btn btn--small {% if show == 'rejected' %}{% else %}btn--outline{% endif %}" href="?show=rejected">Отклоненные</a>
+<a class="btn btn--small {% if show == 'all' %}{% else %}btn--outline{% endif %}" href="?show=all">Все</a></p>
+<div class="table-wrap"><table class="tbl"><tr><th>Мероприятие</th><th>Участник</th><th>Факультет, группа</th><th>Подана</th><th>Статус</th><th>Решение</th></tr>
+{% for a in apps %}<tr><td><a href="{% url 'cabinet:org_event' a.event.pk %}">{{ a.event.title }}</a><div class="small muted">{{ a.event.start_dt|date:"d.m.Y" }}</div></td><td>{{ a.participant_name }}</td>
+<td>{{ a.faculty.short_name }}{% if a.student.study_group %}, {{ a.student.study_group }}{% endif %}</td><td class="nowrap">{{ a.submitted_at|date:"d.m.Y H:i" }}</td>
+<td><span class="status" style="background: {{ a.status.color }}">{{ a.status }}</span></td>
+<td>{% if a.status.code == 'submitted' %}<form method="post" class="form">{% csrf_token %}<input type="hidden" name="app" value="{{ a.pk }}">
+<label class="small"><input type="checkbox" name="medical_ok" checked> допуск врача</label>
+<input type="text" name="comment" placeholder="Комментарий">
+<button class="btn btn--small btn--ok" name="decision" value="accepted">Принять</button>
+<button class="btn btn--small btn--danger" name="decision" value="rejected">Отклонить</button></form>{% else %}<span class="small">{{ a.comment }}</span>{% endif %}</td></tr>
+{% empty %}<tr><td colspan="6" class="muted">Заявок нет.</td></tr>{% endfor %}</table></div>
+{% endblock %}

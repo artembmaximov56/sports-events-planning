@@ -1,0 +1,22 @@
+{% extends 'cabinet_base.html' %}
+{% block title %}Личный кабинет{% endblock %}
+{% block crumbs %}<span>Личный кабинет</span>{% endblock %}
+{% block h1 %}Личный кабинет{% endblock %}
+{% block content %}
+<div class="card">
+  <p><b>{{ user.get_full_name|default:user.username }}</b> · роль: {{ role_name }}</p>
+  {% if st %}
+  <p>{{ st.faculty }}, группа {{ st.study_group|default:"—" }}, {{ st.course }} курс{% if st.gto_badge %} · есть знак ГТО{% endif %}</p>
+  {% endif %}
+</div>
+{% if st %}
+<div class="kpi mt">
+  <div class="card"><div class="kpi__num">{{ summary.apps }}</div><div class="kpi__label">заявок подано</div></div>
+  <div class="card"><div class="kpi__num">{{ summary.accepted }}</div><div class="kpi__label">заявок принято</div></div>
+  <div class="card"><div class="kpi__num">{{ summary.teams }}</div><div class="kpi__label">команд</div></div>
+  <div class="card"><div class="kpi__num">{{ summary.medals }}</div><div class="kpi__label">призовых мест</div></div>
+</div>
+<div class="card"><h3>Контактные данные</h3>
+<form method="post" class="form">{% csrf_token %}{{ form.as_p }}<button class="btn">Сохранить</button></form></div>
+{% endif %}
+{% endblock %}

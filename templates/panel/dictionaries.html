@@ -1,0 +1,17 @@
+{% extends 'cabinet_base.html' %}
+{% block title %}Справочники{% endblock %}
+{% block crumbs %}<a href="{% url 'panel:dashboard' %}">Панель администратора</a><span>Справочники</span>{% endblock %}
+{% block h1 %}Справочники{% endblock %}
+{% block content %}
+<div class="grid grid--2">
+<div class="card"><h3>Виды спорта ({{ sports|length }})</h3><table class="tbl"><tr><th>Вид</th><th>Группа</th><th>Мероприятий</th></tr>
+{% for s in sports %}<tr><td>{{ s.icon }} {{ s.name }}</td><td>{{ s.get_category_display }}</td><td>{{ s.n }}</td></tr>{% endfor %}</table>
+<h3>Новый вид спорта</h3><form method="post" class="form">{% csrf_token %}<input type="hidden" name="kind" value="sport">{{ sport_form.as_p }}<button class="btn btn--small">Добавить</button></form></div>
+<div class="card"><h3>Площадки ({{ venues|length }})</h3><table class="tbl"><tr><th>Площадка</th><th>Часы</th><th>Тип</th></tr>
+{% for v in venues %}<tr><td>{{ v.name }}{% if v.is_external %} <span class="tag">внешняя</span>{% endif %}</td><td class="nowrap">{{ v.opening_time|time:"H:i" }}–{{ v.closing_time|time:"H:i" }}</td><td>{{ v.get_venue_type_display }}</td></tr>{% endfor %}</table>
+<h3>Новая площадка</h3><form method="post" enctype="multipart/form-data" class="form">{% csrf_token %}<input type="hidden" name="kind" value="venue">{{ venue_form.as_p }}<button class="btn btn--small">Добавить</button></form></div>
+<div class="card"><h3>Уровни мероприятий</h3><ul>{% for l in levels %}<li>{{ l.name }}</li>{% endfor %}</ul>
+<h3>Статусы мероприятий</h3><p>{% for s in statuses %}<span class="status" style="background: {{ s.color }}">{{ s.name }}</span> {% endfor %}</p></div>
+<div class="card"><h3>Факультеты</h3><table class="tbl"><tr><th>Факультет</th><th>Студентов в системе</th></tr>{% for f in faculties %}<tr><td>{{ f.name }}</td><td>{{ f.n }}</td></tr>{% endfor %}</table></div>
+</div>
+{% endblock %}

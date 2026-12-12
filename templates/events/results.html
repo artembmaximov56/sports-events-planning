@@ -1,0 +1,13 @@
+{% extends 'base.html' %}
+{% block title %}Результаты{% endblock %}
+{% block crumbs %}<span>Результаты</span>{% endblock %}
+{% block h1 %}Результаты и протоколы{% endblock %}
+{% block content %}
+<form class="filters" method="get"><div><label>Вид спорта</label><select name="sport" onchange="this.form.submit()"><option value="">Все</option>{% for s in sports %}<option value="{{ s.pk }}" {% if sport == s.pk|stringformat:"s" %}selected{% endif %}>{{ s.name }}</option>{% endfor %}</select></div></form>
+{% for e in events %}
+<div class="card"><div class="muted small">{{ e.start_dt|date:"d.m.Y" }} · {{ e.venue }}</div>
+<b><a href="{% url 'events:detail' e.pk %}">{{ e.title }}</a></b>
+<ol class="small">{% for r in e.results.all %}{% if r.place <= 3 %}<li value="{{ r.place }}">{{ r.participant_name }}{% if r.score %} – {{ r.score }}{% endif %}</li>{% endif %}{% endfor %}</ol>
+<a class="small" href="{% url 'cabinet:protocol_docx' e.pk %}">Протокол (Word)</a></div>
+{% empty %}<p class="muted">Завершенных мероприятий с результатами нет.</p>{% endfor %}
+{% endblock %}

@@ -1,0 +1,5 @@
+{% extends 'base.html' %}
+{% block title %}Ошибка 404{% endblock %}
+{% block crumbs %}<span>Ошибка 404</span>{% endblock %}
+{% block h1 %}{% if '404' == '403' %}Недостаточно прав{% else %}Страница не найдена{% endif %}{% endblock %}
+{% block content %}<div class="card"><p>{% if '404' == '403' %}Эта страница доступна другой роли пользователей. Войдите под нужной учетной записью или обратитесь к администратору.{% else %}Проверьте адрес или вернитесь на главную страницу.{% endif %}</p><a class="btn" href="{% url 'core:home' %}">На главную</a></div>{% endblock %}

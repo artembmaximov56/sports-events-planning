@@ -1,0 +1,20 @@
+{% extends 'base.html' %}
+{% block title %}{{ venue.name }}{% endblock %}
+{% block crumbs %}<a href="{% url 'events:venues' %}">Площадки</a><span>{{ venue.name }}</span>{% endblock %}
+{% block h1 %}{{ venue.name }}{% endblock %}
+{% block content %}
+<div class="card">
+<p>{{ venue.address }}{% if venue.area_m2 %} · {{ venue.area_m2 }} кв. м{% endif %} · до {{ venue.capacity }} чел. · {{ venue.opening_time|time:"H:i" }}–{{ venue.closing_time|time:"H:i" }}</p>
+{% if venue.description %}<p class="small">{{ venue.description }}</p>{% endif %}
+</div>
+<h2>Занятость на неделю с {{ monday|date:"d.m.Y" }}</h2>
+<p><a class="btn btn--small btn--outline" href="?week={{ prev_week|date:'Y-m-d' }}">&larr; Предыдущая</a>
+<a class="btn btn--small btn--outline" href="?week={{ next_week|date:'Y-m-d' }}">Следующая &rarr;</a>
+<span class="muted small">Броней на неделе: {{ n_bookings }}</span></p>
+<div class="busy">
+  <div class="h">Время</div>{% for d in days %}<div class="h">{{ d|date:"D d.m" }}</div>{% endfor %}
+  {% for hour, cells in rows %}<div class="h">{{ hour }}</div>{% for b in cells %}{% if b %}<div class="taken" title="{{ b.purpose }}">{{ b.purpose|default:b.event|truncatechars:22 }}</div>{% else %}<div class="free"></div>{% endif %}{% endfor %}{% endfor %}
+</div>
+<h2>Ближайшие мероприятия на площадке</h2>
+<ul>{% for e in upcoming %}<li>{{ e.start_dt|date:"d.m.Y H:i" }} – <a href="{% url 'events:detail' e.pk %}">{{ e.title }}</a></li>{% empty %}<li class="muted">Нет</li>{% endfor %}</ul>
+{% endblock %}

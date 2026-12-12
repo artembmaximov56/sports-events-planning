@@ -1,0 +1,34 @@
+{% extends 'base.html' %}{% load static %}
+{% block title %}Календарь{% endblock %}
+{% block crumbs %}<span>Календарь</span>{% endblock %}
+{% block h1 %}Календарь спортивных мероприятий{% endblock %}
+{% block content %}
+<div class="filters">
+  <div><label>Вид спорта</label><select id="f-sport"><option value="">Все виды</option>{% for s in sports %}<option value="{{ s.pk }}">{{ s.name }}</option>{% endfor %}</select></div>
+  <div><label>Площадка</label><select id="f-venue"><option value="">Все площадки</option>{% for v in venues %}<option value="{{ v.pk }}">{{ v.name }}</option>{% endfor %}</select></div>
+</div>
+<div id="calendar"></div>
+{% endblock %}
+{% block scripts %}
+<script src="{% static 'vendor/fullcalendar.min.js' %}"></script>
+<script src="{% static 'vendor/fullcalendar-ru.js' %}"></script>
+<script>
+// Календарь мероприятий: данные берутся из /calendar/feed/ с учетом фильтров
+document.addEventListener('DOMContentLoaded', function () {
+  var sport = document.getElementById('f-sport'), venue = document.getElementById('f-venue');
+  var cal = new FullCalendar.Calendar(document.getElementById('calendar'), {
+    locale: 'ru', initialView: window.innerWidth < 640 ? 'listMonth' : 'dayGridMonth',
+    {% if demo_date %}initialDate: '{{ demo_date }}',{% endif %}
+    headerToolbar: { left: 'prev,next today', center: 'title', right: 'dayGridMonth,timeGridWeek,listMonth' },
+    height: 'auto', firstDay: 1, eventTimeFormat: { hour: '2-digit', minute: '2-digit' },
+    events: function (info, ok, fail) {
+      var url = '{% url "events:feed" %}?start=' + encodeURIComponent(info.startStr) + '&end=' + encodeURIComponent(info.endStr)
+        + '&sport=' + sport.value + '&venue=' + venue.value;
+      fetch(url).then(function (r) { return r.json(); }).then(ok).catch(fail);
+    }
+  });
+  cal.render();
+  [sport, venue].forEach(function (el) { el.addEventListener('change', function () { cal.refetchEvents(); }); });
+});
+</script>
+{% endblock %}
